@@ -1,0 +1,12 @@
+node_modules/
+out/
+*.vsix
+sample-workspace/.teddy-office/
+sample-workspace/.github/agents/
+sample-workspace/.vscode/
+__pycache__/
+
+out/
+node_modules/
+.teddy-office/
+sample-workspace/

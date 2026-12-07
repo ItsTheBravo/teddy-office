@@ -1,0 +1,849 @@
+{
+  "name": "teddy-office",
+  "displayName": "Teddy Office",
+  "description": "A cosy virtual office where every worker is a teddy bear backed by a persistent GitHub Copilot agent.",
+  "version": "0.1.0",
+  "publisher": "local-dev",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.95.0"
+  },
+  "categories": [
+    "AI",
+    "Chat",
+    "Other"
+  ],
+  "keywords": [
+    "copilot",
+    "agents",
+    "language model",
+    "teddy"
+  ],
+  "main": "./out/extension.js",
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false
+    },
+    "virtualWorkspaces": {
+      "supported": false,
+      "description": "The bears keep their files in .teddy-office/ on disk."
+    }
+  },
+  "activationEvents": [
+    "workspaceContains:.teddy-office/tasks.json",
+    "onWebviewPanel:teddyOffice.office"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "teddyOffice.open",
+        "title": "Open Office",
+        "category": "Teddy Office"
+      },
+      {
+        "command": "teddyOffice.newTask",
+        "title": "New Task",
+        "category": "Teddy Office"
+      },
+      {
+        "command": "teddyOffice.stopAll",
+        "title": "Stop All",
+        "category": "Teddy Office"
+      },
+      {
+        "command": "teddyOffice.resume",
+        "title": "Resume Office",
+        "category": "Teddy Office"
+      },
+      {
+        "command": "teddyOffice.resetBearMemory",
+        "title": "Reset Bear Memory",
+        "category": "Teddy Office"
+      },
+      {
+        "command": "teddyOffice.addBear",
+        "title": "Add Bear",
+        "category": "Teddy Office"
+      },
+      {
+        "command": "teddyOffice.chooseModel",
+        "title": "Choose Model for Bear",
+        "category": "Teddy Office"
+      },
+      {
+        "command": "teddyOffice.exportAgents",
+        "title": "Export Bears as Custom Agents",
+        "category": "Teddy Office"
+      },
+      {
+        "command": "teddyOffice.toggleDemo",
+        "title": "Toggle Demo Mode (fake statuses)",
+        "category": "Teddy Office"
+      },
+      {
+        "command": "teddyOffice.showLog",
+        "title": "Show Log",
+        "category": "Teddy Office"
+      },
+      {
+        "command": "teddyOffice.checkMail",
+        "title": "Check Mail Now",
+        "category": "Teddy Office"
+      },
+      {
+        "command": "teddyOffice.checkDataDesk",
+        "title": "Check Data Desk Now",
+        "category": "Teddy Office"
+      },
+      {
+        "command": "teddyOffice.checkConnections",
+        "title": "Check Email and Data Desk Connections",
+        "category": "Teddy Office"
+      },
+      {
+        "command": "teddyOffice.trialPostRound",
+        "title": "Trial Post Round (changes nothing)",
+        "category": "Teddy Office"
+      },
+      {
+        "command": "teddyOffice.resortMail",
+        "title": "Sort Today's Post Again",
+        "category": "Teddy Office"
+      },
+      {
+        "command": "teddyOffice.sortInbox",
+        "title": "Sort My Inbox",
+        "category": "Teddy Office"
+      },
+      {
+        "command": "teddyOffice.researchNow",
+        "title": "Research Now (Beartholemew)",
+        "category": "Teddy Office"
+      },
+      {
+        "command": "teddyOffice.showWork",
+        "title": "Show the Work Board",
+        "category": "Teddy Office"
+      },
+      {
+        "command": "teddyOffice.checkModels",
+        "title": "Check Bear Models",
+        "category": "Teddy Office"
+      },
+      {
+        "command": "teddyOffice.sendToCouncil",
+        "title": "Send Finished Work to the Council",
+        "category": "Teddy Office"
+      },
+      {
+        "command": "teddyOffice.bauCheck",
+        "title": "Check the BAU Register Now (Bearistotle)",
+        "category": "Teddy Office"
+      },
+      {
+        "command": "teddyOffice.bauMorning",
+        "title": "BAU Morning Round Now (Bearistotle)",
+        "category": "Teddy Office"
+      },
+      {
+        "command": "teddyOffice.bauImprove",
+        "title": "BAU Improvement Round Now (Bearistotle)",
+        "category": "Teddy Office"
+      },
+      {
+        "command": "teddyOffice.bauDiscover",
+        "title": "Look for New Routine Work (BAU Discovery)",
+        "category": "Teddy Office"
+      },
+      {
+        "command": "teddyOffice.bauExport",
+        "title": "Export the BAU Register to Excel",
+        "category": "Teddy Office"
+      },
+      {
+        "command": "teddyOffice.bauOpen",
+        "title": "Open the BAU Register",
+        "category": "Teddy Office"
+      },
+      {
+        "command": "teddyOffice.sendSummary",
+        "title": "Email Me a Summary Now",
+        "category": "Teddy Office"
+      }
+    ],
+    "configuration": {
+      "title": "Teddy Office",
+      "properties": {
+        "teddyOffice.bears": {
+          "type": "array",
+          "markdownDescription": "The roster. Each bear keeps its files in `.teddy-office/bears/<name>/`. `home` is where it works in the office (`desk`, `pa`, `research` or `council`); `nightShift` keeps it in the office outside working hours. `model` is a Copilot model id or family (for example `claude-sonnet-5.5`), or several in order of preference (`gpt-6-astra, claude-opus-5.5`): the first one on offer is used. Leave it empty to use `#teddyOffice.defaultModel#`. Pito, Bearistotle, Bearyoncé and Ruth Bear Ginsburg use Claude Opus 5.5, Furlock Holmes GPT-6 Astra, Sun Tzoo Gemini 4 Argon, Ursula Doubtfire Grok 4.7, and the desk bears and Beartholemew Claude Sonnet 5.5.",
+          "default": [
+            {
+              "name": "Pito",
+              "role": "PA: sorts requests and passes them on",
+              "home": "pa",
+              "nightShift": true,
+              "model": "claude-opus-5.5, claude-sonnet-5.5",
+              "fur": "#E6A65E",
+              "accessory": "headset"
+            },
+            {
+              "name": "Barnaby",
+              "role": "Data analyst: Power BI/DAX and Power Query helper",
+              "model": "claude-sonnet-5.5",
+              "fur": "#B98657",
+              "accessory": "glasses"
+            },
+            {
+              "name": "Beatrix",
+              "role": "Presentation builder",
+              "model": "claude-sonnet-5.5",
+              "fur": "#EDCFA6",
+              "accessory": "bow"
+            },
+            {
+              "name": "Mortimer",
+              "role": "Code reviewer",
+              "model": "claude-sonnet-5.5",
+              "fur": "#8C5E3C",
+              "accessory": "bowtie"
+            },
+            {
+              "name": "Beartholemew",
+              "role": "Researcher: new ideas in data and innovation",
+              "home": "research",
+              "nightShift": true,
+              "model": "claude-sonnet-5.5",
+              "fur": "#C2B6A9",
+              "accessory": "mortarboard"
+            },
+            {
+              "name": "Bearistotle",
+              "role": "BAU lead: keeps the routine work on track and improves it week on week",
+              "model": "claude-opus-5.5, claude-sonnet-5.5",
+              "fur": "#7E6A5A",
+              "accessory": "scarf"
+            },
+            {
+              "name": "Ursula Doubtfire",
+              "role": "Council: the Skeptic",
+              "home": "council",
+              "model": "grok-4.7, grok-4.6, claude-opus-5.5",
+              "fur": "#A88B73",
+              "accessory": "monocle",
+              "sash": "#C8B6EC"
+            },
+            {
+              "name": "Bearyoncé",
+              "role": "Council: Voice & Identity",
+              "home": "council",
+              "model": "claude-opus-5.5, claude-opus-5",
+              "fur": "#D9B28B",
+              "accessory": "quill",
+              "sash": "#F2A3BA"
+            },
+            {
+              "name": "Furlock Holmes",
+              "role": "Council: Evidence & Calibration",
+              "home": "council",
+              "model": "gpt-6-astra, claude-opus-5.5",
+              "fur": "#9C7556",
+              "accessory": "clipboard",
+              "sash": "#9ED9BD"
+            },
+            {
+              "name": "Sun Tzoo",
+              "role": "Council: Strategy & Stakes",
+              "home": "council",
+              "model": "gemini-4-argon, claude-opus-5.5",
+              "fur": "#C9A27E",
+              "accessory": "chess",
+              "sash": "#ADD0F3"
+            },
+            {
+              "name": "Ruth Bear Ginsburg",
+              "role": "Council: the Adjudicator (SHIP, REVISE or HOLD)",
+              "home": "council",
+              "model": "claude-opus-5.5, claude-opus-5",
+              "fur": "#B07B4F",
+              "accessory": "wig",
+              "sash": "#FFD84D"
+            }
+          ],
+          "items": {
+            "type": "object",
+            "required": [
+              "name",
+              "role"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "The bear's name. Its folder is the lower-case name."
+              },
+              "role": {
+                "type": "string",
+                "description": "Short job title, shown in the bear's panel and used to seed persona.md."
+              },
+              "model": {
+                "type": "string",
+                "default": "",
+                "description": "Copilot model id or family for this bear, or several in order of preference separated by commas. Empty uses teddyOffice.defaultModel."
+              },
+              "home": {
+                "type": "string",
+                "enum": [
+                  "desk",
+                  "pa",
+                  "research",
+                  "council"
+                ],
+                "default": "desk",
+                "description": "Where the bear works: an open-plan desk, the PA desk, the research corner or the council room."
+              },
+              "nightShift": {
+                "type": "boolean",
+                "default": false,
+                "description": "Stay in the office outside working hours."
+              },
+              "fur": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$",
+                "description": "Fur colour as a hex code, for example #B98657."
+              },
+              "accessory": {
+                "type": "string",
+                "enum": [
+                  "none",
+                  "glasses",
+                  "roundGlasses",
+                  "bow",
+                  "bowtie",
+                  "headset",
+                  "headphones",
+                  "scarf",
+                  "mortarboard",
+                  "wig",
+                  "monocle",
+                  "quill",
+                  "clipboard",
+                  "chess"
+                ],
+                "description": "Something to tell the bears apart."
+              },
+              "sash": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$",
+                "description": "Sash colour as a hex code (the council wear them)."
+              }
+            }
+          }
+        },
+        "teddyOffice.workingHours": {
+          "type": "object",
+          "default": {
+            "days": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "start": "09:00",
+            "end": "17:00"
+          },
+          "properties": {
+            "days": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 6
+              },
+              "description": "Working days, 0 = Sunday to 6 = Saturday."
+            },
+            "start": {
+              "type": "string",
+              "pattern": "^\\d{2}:\\d{2}$"
+            },
+            "end": {
+              "type": "string",
+              "pattern": "^\\d{2}:\\d{2}$"
+            }
+          },
+          "markdownDescription": "Your working hours. Outside them the office lights go down and bears without `nightShift` go home (a bear with a running task finishes it first)."
+        },
+        "teddyOffice.sound": {
+          "type": "boolean",
+          "default": false,
+          "description": "Gentle office sounds: picking bears up, finished work, the kettle, typing."
+        },
+        "teddyOffice.palette": {
+          "type": "string",
+          "enum": [
+            "rich",
+            "pastel"
+          ],
+          "enumDescriptions": [
+            "Warm, deeper colours after Dragon Quest's HD-2D remakes: honey woods, walnut trim, deeper rugs and accents.",
+            "The original soft pastels."
+          ],
+          "default": "rich",
+          "markdownDescription": "Colours of the HD-2D look. With HD off (the **HD** button) the office always uses the original pastels."
+        },
+        "teddyOffice.cinematicCamera": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "With the HD-2D look, the camera glides in to follow a bear bringing finished work (or the council's verdict) to your in-tray, then back out. Only when you haven't used the office for a few seconds, at most once a minute, and never with reduced motion. You can always zoom yourself: scroll, double-click a room or a bear, **Esc** to come back out."
+        },
+        "teddyOffice.summary.enabled": {
+          "type": "boolean",
+          "default": false,
+          "markdownDescription": "Email you a summary at the times in `#teddyOffice.summary.times#` on working days: what needs you, the drafts the bears saved for you to check and send, what they finished since the last summary (with their results), your routine work today and what Pito did with your email. It goes to your own address only, from your mailbox; the office never emails anyone else. **Teddy Office: Email Me a Summary Now** sends one at any time."
+        },
+        "teddyOffice.summary.times": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^([01]?\\d|2[0-3]):[0-5]\\d$"
+          },
+          "default": [
+            "09:30",
+            "13:00",
+            "16:30"
+          ],
+          "markdownDescription": "When the summary goes, as `HH:MM`, on your working days. If the office was closed at a time, the summary goes when it opens (within three hours)."
+        },
+        "teddyOffice.defaultModel": {
+          "type": "string",
+          "default": "claude-haiku-5.5",
+          "markdownDescription": "Model id or family used by bears with no `model` of their own. Claude Haiku 5.5 is the cheapest Claude model ($0.10 per million input tokens). Empty picks a model automatically, Claude first. If a bear's models aren't available, it uses this one, then another Claude model. Run **Teddy Office: Check Bear Models** to see what each bear uses."
+        },
+        "teddyOffice.limits.maxStepsPerTask": {
+          "type": "integer",
+          "default": 8,
+          "minimum": 1,
+          "maximum": 50,
+          "description": "Maximum model requests (steps) a bear may make on one task before it stops and waits for you."
+        },
+        "teddyOffice.limits.maxTokensPerTask": {
+          "type": "integer",
+          "default": 100000,
+          "minimum": 1000,
+          "description": "Maximum tokens (input + output, estimated) a bear may use on one task you give it before it stops and waits for you. Every step re-sends the files it has read, so real work needs room."
+        },
+        "teddyOffice.limits.dailyTokenBudget": {
+          "type": "integer",
+          "default": 0,
+          "minimum": 0,
+          "description": "Tokens all bears together may use per day (local time); 0 means no daily budget. With a budget, when it's used up every bear waits until tomorrow or until you raise it. Each task always has its own allowance (the steps and tokens limits)."
+        },
+        "teddyOffice.limits.maxTokensPerEmailTask": {
+          "type": "integer",
+          "default": 100000,
+          "minimum": 1000,
+          "description": "Tokens (estimated) for one task that came from your email or the Data Desk. These tasks read emails and their attachments, which are re-sent with every step, so they get more than an ordinary task (teddyOffice.limits.maxTokensPerTask)."
+        },
+        "teddyOffice.limits.maxHandoffDepth": {
+          "type": "integer",
+          "default": 3,
+          "minimum": 0,
+          "maximum": 10,
+          "description": "How many times a task may be handed on from bear to bear. Stops bears passing work round in circles."
+        },
+        "teddyOffice.notes.compactAtTokens": {
+          "type": "integer",
+          "default": 2000,
+          "minimum": 500,
+          "description": "When a bear's notes.md grows past this many tokens (estimated), the bear summarises and compacts it."
+        },
+        "teddyOffice.toolMode": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "native",
+            "json"
+          ],
+          "enumDescriptions": [
+            "Use the Language Model API's tool calling; fall back to JSON actions if the model rejects tools.",
+            "Always use the Language Model API's tool calling.",
+            "Always use the plain-text JSON-action protocol."
+          ],
+          "default": "auto",
+          "description": "How bears call their tools."
+        },
+        "teddyOffice.resumeOnStartup": {
+          "type": "boolean",
+          "default": true,
+          "description": "Retry tasks cut off when VS Code closed and start queued tasks automatically when the office opens. Off: the office starts paused and asks you first."
+        },
+        "teddyOffice.sleepAfterMinutes": {
+          "type": "integer",
+          "default": 10,
+          "minimum": 1,
+          "description": "Idle bears fall asleep after this many minutes without work."
+        },
+        "teddyOffice.python": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": [],
+          "markdownDescription": "The command that runs Python 3 for email and the Data Desk, as a list (for example `[\"py\", \"-3\"]`). Empty: `py -3` on Windows, `python3` elsewhere. Python needs `pywin32` for Outlook, and `python-docx`, `openpyxl` and `pymupdf` to read attachments."
+        },
+        "teddyOffice.mail.enabled": {
+          "type": "boolean",
+          "default": false,
+          "markdownDescription": "Let Pito (the bear with `home: pa`) read new email in your Inbox through classic Outlook, running hidden. Copilot reads the emails and the text of Word, Excel and PDF attachments, so check this is allowed where you work. Nothing is ever sent: replies are saved in your Drafts."
+        },
+        "teddyOffice.mail.checkEveryMinutes": {
+          "type": "integer",
+          "default": 15,
+          "minimum": 5,
+          "description": "How often Pito walks to the post box while VS Code is open."
+        },
+        "teddyOffice.mail.firstLookbackHours": {
+          "type": "integer",
+          "default": 24,
+          "minimum": 1,
+          "description": "The very first post round looks back this many hours. After that, Pito picks up from the newest email he's seen."
+        },
+        "teddyOffice.mail.maxPerRound": {
+          "type": "integer",
+          "default": 8,
+          "minimum": 1,
+          "maximum": 30,
+          "description": "At most this many emails in one sorting task; more become further tasks."
+        },
+        "teddyOffice.mail.maxStepsPerRound": {
+          "type": "integer",
+          "default": 12,
+          "minimum": 2,
+          "description": "Model requests Pito may use to sort one round of post."
+        },
+        "teddyOffice.mail.maxTokensPerRound": {
+          "type": "integer",
+          "default": 60000,
+          "minimum": 5000,
+          "description": "Tokens (estimated) Pito may use to sort one round of post. It counts towards the daily budget."
+        },
+        "teddyOffice.mail.attachmentText": {
+          "type": "boolean",
+          "default": true,
+          "description": "Read the text of Word, Excel, PDF and text attachments so the bears can use them."
+        },
+        "teddyOffice.mail.tidy": {
+          "type": "boolean",
+          "default": false,
+          "description": "Let Pito mark emails read, flag them and file them into existing folders. He never deletes or sends."
+        },
+        "teddyOffice.mail.sortFolders": {
+          "type": "object",
+          "default": {
+            "needsAction": "Inbox/Needs Action",
+            "draftReady": "Inbox/Draft Ready",
+            "fyi": "Inbox/FYI",
+            "noAction": "Inbox/No Action",
+            "done": "Inbox/Done"
+          },
+          "properties": {
+            "needsAction": { "type": "string", "description": "Something still has to happen: work with a bear, a Data Desk request, a reply to decide on, or something only you can do." },
+            "draftReady": { "type": "string", "description": "The office saved a reply draft for it: check it in Drafts and send it." },
+            "fyi": { "type": "string", "description": "Worth knowing, nothing to do (marked read)." },
+            "noAction": { "type": "string", "description": "Noise: newsletters, notifications, automatic replies (marked read)." },
+            "done": { "type": "string", "description": "Already handled, or you've answered it (marked read)." }
+          },
+          "additionalProperties": false,
+          "markdownDescription": "With `teddyOffice.mail.tidy` on, every email Pito sorts goes into one of these folders, so your Inbox stays empty. The office moves an email to **draftReady** when it saves a reply draft, and to **done** once you've replied after it got there. A folder must already exist; an empty value leaves that pile in the Inbox."
+        },
+        "teddyOffice.mail.keepDays": {
+          "type": "integer",
+          "default": 14,
+          "minimum": 1,
+          "description": "Copies of emails in .teddy-office/mail/ are deleted after this many days. Your mailbox isn't affected."
+        },
+        "teddyOffice.dataDesk.enabled": {
+          "type": "boolean",
+          "default": false,
+          "description": "Show your Data Desk tickets on the meeting-room screen and share them out to the bears. Anything that reaches a requester waits for your OK."
+        },
+        "teddyOffice.dataDesk.folder": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "The Data Desk project folder (the one with `tools/tenant.py` and `config/tenant.json`). Its own silent sign-in is used."
+        },
+        "teddyOffice.dataDesk.checkEveryMinutes": {
+          "type": "integer",
+          "default": 15,
+          "minimum": 5,
+          "description": "How often the bears look at the Data Desk during your working hours."
+        },
+        "teddyOffice.dataDesk.autoLog": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Log the requests Pito finds in your email on the Data Desk by themselves, once the council has checked them, while the bear he gave the work to gets on with it. Only while the Data Desk is in **test** mode, where nothing reaches the requester; in live mode they wait for your OK (logging sends the requester a receipt)."
+        },
+        "teddyOffice.dataDesk.requesterMessages": {
+          "type": "boolean",
+          "default": false,
+          "description": "Let the bears propose messages to a ticket's requester (a question, an update, started or done), each waiting for your OK. Off: requesters see nothing from the office, and anything a bear needs from them comes to you instead."
+        },
+        "teddyOffice.plan.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "A morning stand-up at the start of your working hours puts the day's plan and Pito's briefing in your in-tray. Only used when email or the Data Desk is on."
+        },
+        "teddyOffice.plan.newWork": {
+          "type": "string",
+          "enum": ["goAhead", "afterMorningOk", "ask"],
+          "enumDescriptions": [
+            "Work Pito hands out from your email, and Data Desk tickets shared out, start straight away. Anything that would reach another person still waits for your OK.",
+            "New work waits until you OK today's plan in the in-tray; after that, the rest of the day's new work goes straight ahead.",
+            "New work from email and the Data Desk always waits for your OK."
+          ],
+          "default": "goAhead",
+          "description": "When new work from email and the Data Desk starts."
+        },
+        "teddyOffice.research.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Beartholemew (the bear with `home: research`) reads blogs, news feeds, arXiv and GitHub on his topics, and pins ideas for you on the corkboard and in your in-tray."
+        },
+        "teddyOffice.research.everyMinutes": {
+          "type": "integer",
+          "default": 60,
+          "minimum": 15,
+          "description": "Minutes between research rounds."
+        },
+        "teddyOffice.research.workingHoursOnly": {
+          "type": "boolean",
+          "default": true,
+          "description": "Research only during your working hours (teddyOffice.workingHours). Off: around the clock, as he's on the night shift."
+        },
+        "teddyOffice.research.maxPerDay": {
+          "type": "integer",
+          "default": 8,
+          "minimum": 0,
+          "description": "At most this many research rounds a day."
+        },
+        "teddyOffice.research.maxStepsPerRound": {
+          "type": "integer",
+          "default": 6,
+          "minimum": 2,
+          "description": "Model requests Beartholemew may use in one research round."
+        },
+        "teddyOffice.research.maxTokensPerRound": {
+          "type": "integer",
+          "default": 30000,
+          "minimum": 5000,
+          "description": "Tokens (estimated) Beartholemew may use in one research round. It counts towards the daily budget."
+        },
+        "teddyOffice.research.extraFeeds": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": [],
+          "description": "More RSS or Atom feed URLs for Beartholemew to read, on top of his built-in list."
+        },
+        "teddyOffice.council.enabled": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "The council (the bears with `home: council`) reviews work before it reaches you: four reviewers in parallel, then the Adjudicator's verdict. **SHIP** goes to your in-tray, **REVISE** goes back to its bear with a revision brief and is reviewed again, **HOLD** comes to you with the reasons."
+        },
+        "teddyOffice.council.review": {
+          "type": "array",
+          "items": { "type": "string", "enum": ["work", "messages", "ideas", "answers"] },
+          "default": ["work", "messages", "ideas", "answers"],
+          "markdownDescription": "What goes to the council: `work` (finished jobs for you), `messages` (new Data Desk tickets, before they're logged, and any messages to requesters), `ideas` (Beartholemew's ideas and Bearistotle's improvements) and `answers` (one council bear checks the answer to a question you **Ask**, after you have it, and flags anything wrong)."
+        },
+        "teddyOffice.council.answerChecker": {
+          "type": "string",
+          "default": "Furlock Holmes",
+          "description": "The council bear who checks the answers to your questions (Ask) after you have them."
+        },
+        "teddyOffice.council.maxRounds": {
+          "type": "integer",
+          "default": 2,
+          "minimum": 1,
+          "maximum": 3,
+          "description": "Review rounds at most. After a REVISE the bear makes the changes and the council reviews them again, up to this many rounds; then it comes to you with the council's notes."
+        },
+        "teddyOffice.council.adjudicator": {
+          "type": "string",
+          "default": "Ruth Bear Ginsburg",
+          "description": "The council bear who gives the verdict. The other council bears review."
+        },
+        "teddyOffice.council.maxStepsPerReview": {
+          "type": "integer",
+          "default": 6,
+          "minimum": 2,
+          "description": "Model requests a council bear may use on one review or verdict."
+        },
+        "teddyOffice.council.maxTokensPerReview": {
+          "type": "integer",
+          "default": 80000,
+          "minimum": 5000,
+          "description": "Tokens (estimated) a council bear may use on one review or verdict. It counts towards the daily budget. Hidden thinking isn't counted."
+        },
+        "teddyOffice.council.reviewMinutes": {
+          "type": "integer",
+          "default": 20,
+          "minimum": 0,
+          "maximum": 240,
+          "description": "Minutes a review or verdict may take. After that it stops and the council goes ahead with the reviews it has, so one slow review can't hold up the work queued behind it. 0: no limit."
+        },
+        "teddyOffice.council.fixableHold": {
+          "type": "string",
+          "enum": [
+            "revise",
+            "inTray"
+          ],
+          "enumDescriptions": [
+            "Send it back to the bear with the council's brief, and review it again (like REVISE).",
+            "Bring it to your in-tray with the brief (the strict agent-council rule)."
+          ],
+          "default": "revise",
+          "description": "What happens when the council HOLDs work (three or more reviewers would block) but nobody found anything that editing can't fix. A HOLD with something unfixable, or one in the last round, always comes to your in-tray."
+        },
+        "teddyOffice.planner.enabled": {
+          "type": "boolean",
+          "default": false,
+          "markdownDescription": "Let Pito add your own actions from email (decisions, replies, meeting preparation), and Bearistotle routine work only you can do, to Microsoft Planner, assigned to you. Uses the Data Desk's silent sign-in, so it needs `#teddyOffice.dataDesk.folder#`. He never deletes or changes other tasks."
+        },
+        "teddyOffice.planner.plan": {
+          "type": "string",
+          "default": "Project Plan",
+          "description": "The Planner plan Pito adds your tasks to: its name, or its id."
+        },
+        "teddyOffice.planner.bucket": {
+          "type": "string",
+          "default": "Backlog",
+          "description": "The bucket in that plan for the tasks he adds."
+        },
+        "teddyOffice.readFolders": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "markdownDescription": "Folders outside the workspace the bears may **read** (never change), as full paths: for example your SOPs and data folders. Text files only; files that look like they hold keys, tokens or passwords are never read."
+        },
+        "teddyOffice.data.signInFolder": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "The folder with your KPI tools' `auth.py`: the silent Power BI sign-in (no prompt) the bears use to query your published models, **read-only**. Empty: the bears can't query models."
+        },
+        "teddyOffice.data.workspaces": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": ["Workspace"],
+          "markdownDescription": "The Power BI workspaces the bears may query, read-only, by the start of their names (`Workspace` covers every Workspace workspace)."
+        },
+        "teddyOffice.outputs.adHocRoot": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "The folder with a folder per client (the team site's General). A workbook a bear makes stays in the office until you OK it; then it moves to the client's ad-hoc folder there (an existing `Ad-Hoc …` folder, or `AD HOC`), and the reply to the email it came from is drafted with it attached. Empty: files stay in the office."
+        },
+        "teddyOffice.outputs.clientFolders": {
+          "type": "object",
+          "additionalProperties": { "type": "string" },
+          "default": {},
+          "markdownDescription": "Other names for client folders under `#teddyOffice.outputs.adHocRoot#`, for example `{\"Client\": \"Vendor\"}`."
+        },
+        "teddyOffice.bau.enabled": {
+          "type": "boolean",
+          "default": false,
+          "markdownDescription": "Let the BAU bear (`#teddyOffice.bau.bear#`) look after your routine work: the register in `.teddy-office/bau.json`, checked every hour, with a morning round, Friday improvements and a monthly look for new routine work."
+        },
+        "teddyOffice.bau.bear": {
+          "type": "string",
+          "default": "Bearistotle",
+          "description": "The bear who looks after the routine work (BAU): a name from the roster."
+        },
+        "teddyOffice.bau.morningRoundAt": {
+          "type": "string",
+          "default": "08:40",
+          "pattern": "^([01]?\\d|2[0-3]):[0-5]\\d$",
+          "description": "When the BAU bear's morning round starts on working days (HH:MM)."
+        },
+        "teddyOffice.bau.checkEveryMinutes": {
+          "type": "number",
+          "default": 60,
+          "minimum": 15,
+          "description": "How often the office checks the BAU register (sent and arrived email, saved files, scheduled tasks), between 07:00 and 19:00 on working days. No model is used."
+        },
+        "teddyOffice.bau.improvementsPerWeek": {
+          "type": "number",
+          "default": 3,
+          "minimum": 0,
+          "maximum": 10,
+          "description": "How many improvements to the routine work the BAU bear proposes each week (each goes through the council, then your in-tray). 0 turns the improvement round off."
+        },
+        "teddyOffice.bau.improvementDay": {
+          "type": "string",
+          "enum": ["Mon", "Tue", "Wed", "Thu", "Fri"],
+          "default": "Fri",
+          "description": "The day of the improvement round."
+        },
+        "teddyOffice.bau.improvementRoundAt": {
+          "type": "string",
+          "default": "11:45",
+          "pattern": "^([01]?\\d|2[0-3]):[0-5]\\d$",
+          "description": "When the improvement round starts on that day (HH:MM)."
+        },
+        "teddyOffice.bau.drafts": {
+          "type": "boolean",
+          "default": false,
+          "description": "Save a piece's routine email (with its attachments) in your Outlook Drafts on the day it's due. Never sent: you check it and send it."
+        },
+        "teddyOffice.bau.reruns": {
+          "type": "boolean",
+          "default": true,
+          "description": "Offer to run a scheduled task again when it failed or didn't run. It waits in your in-tray and runs only when you OK it, and only tasks the register lists as re-runnable."
+        },
+        "teddyOffice.bau.discoverMonthly": {
+          "type": "boolean",
+          "default": false,
+          "description": "On the first working day of each month, look through your sent and received email, calendar, changed files and scheduled tasks (names and dates only) for routine work that isn't in the register yet, and let the BAU bear propose it."
+        },
+        "teddyOffice.bau.exportFolder": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "Where `BAU register.xlsx` is written once a working day (and by **Export the BAU Register to Excel**). Empty: `Documents\\Teddy Office` in your OneDrive."
+        },
+        "teddyOffice.bau.maxStepsPerRound": {
+          "type": "number",
+          "default": 14,
+          "minimum": 2,
+          "maximum": 40,
+          "description": "The most model requests the BAU bear may make in one round."
+        },
+        "teddyOffice.bau.maxTokensPerRound": {
+          "type": "number",
+          "default": 90000,
+          "minimum": 5000,
+          "description": "The most tokens the BAU bear may use in one round."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "typecheck:webview": "tsc -p media/tsconfig.json",
+    "lint": "eslint src media scripts",
+    "test": "npm run compile && node --test \"out/test/**/*.test.js\"",
+    "smoke": "node scripts/smoke/smoke.js",
+    "preview": "node scripts/preview/make-preview.js",
+    "test:bridge": "node scripts/test-bridge.js",
+    "check": "npm run compile && npm run typecheck:webview && npm run lint && node --test \"out/test/**/*.test.js\" && npm run smoke && npm run test:bridge"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "20.19.43",
+    "@types/vscode": "1.95.0",
+    "eslint": "10.14.0",
+    "globals": "17.14.0",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.72.1"
+  }
+}

@@ -1,0 +1,16 @@
+.vscode/**
+.gitignore
+src/**
+scripts/**
+out/test/**
+out/preview/**
+**/*.map
+**/*.ts
+media/tsconfig.json
+eslint.config.mjs
+tsconfig.json
+sample-workspace/**
+docs/**
+node_modules/**
+bridge/test_*.py
+**/__pycache__/**

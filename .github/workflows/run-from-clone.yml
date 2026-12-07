@@ -1,0 +1,49 @@
+name: run-from-clone
+# The README's "How to run it" steps from a fresh checkout (python -m venv stands in for the py launcher on Windows).
+on:
+  push:
+    paths: [README.md, package.json, .github/workflows/run-from-clone.yml]
+  workflow_dispatch:
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: README steps
+        shell: pwsh
+        run: |
+          python -m venv .venv
+          .\.venv\Scripts\Activate.ps1
+          npm install
+          npm run compile
+          npm run lint
+          node --test "out/test/**/*.test.js"
+          python -m pip install openpyxl python-docx pypdf pymupdf
+          python -m unittest discover -s bridge -p "test_*.py"
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: README steps
+        shell: bash
+        run: |
+          python3.12 -m venv .venv
+          source .venv/bin/activate
+          npm install
+          npm run compile
+          npm run lint
+          node --test "out/test/**/*.test.js"
+          python -m pip install openpyxl python-docx pypdf pymupdf
+          python -m unittest discover -s bridge -p "test_*.py"
